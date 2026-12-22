@@ -10,7 +10,7 @@
       package = pkgs.forgejo;
     in {
       packages.${system}.default = package;
-      nixosModules.default = import ./forgejo.nix;
+      nixosModules.default = ./forgejo.nix;
       hanixApps.forgejo = {
         schemaVersion = 1;
         appId = "hanix.forgejo";
