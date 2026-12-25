@@ -20,7 +20,7 @@
         capabilities = { web = true; sso = true; storage = true; vip = true; };
         module = self.nixosModules.default;
         inherit package;
-        units = [ "forgejo-secrets.service" "forgejo.service" ];
+        units = [ "forgejo-secret-import.service" "forgejo-secrets.service" "forgejo.service" ];
         mainUnit = "forgejo.service";
         port = 3000;
         readiness = "http";
