@@ -95,10 +95,10 @@ in {
       };
       secrets = {
         security = {
-          SECRET_KEY = settings.secretKeyFile;
-          INTERNAL_TOKEN = settings.internalTokenFile;
+          SECRET_KEY = lib.mkForce settings.secretKeyFile;
+          INTERNAL_TOKEN = lib.mkForce settings.internalTokenFile;
         };
-        oauth2.JWT_SECRET = settings.jwtSecretFile;
+        oauth2.JWT_SECRET = lib.mkForce settings.jwtSecretFile;
       };
     };
 
