@@ -102,15 +102,7 @@ in {
       };
     };
 
-    systemd.services.forgejo-secrets = {
-      after = [ "sops-install-secrets.service" ];
-      requires = [ "sops-install-secrets.service" ];
-    };
-    systemd.services.forgejo = {
-      after = [ "sops-install-secrets.service" ];
-      requires = [ "sops-install-secrets.service" ];
-      serviceConfig.PrivateUsers = lib.mkForce false;
-    };
+    systemd.services.forgejo.serviceConfig.PrivateUsers = lib.mkForce false;
     networking.firewall.interfaces.${settings.interface}.allowedTCPPorts = [ settings.port settings.sshPort ];
     systemd.services.forgejo.wantedBy = lib.mkForce [ ];
   };
