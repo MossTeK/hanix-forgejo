@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, ... }:
 
 let
   settings = config.services.hanix.hanixapp.forgejo;
@@ -93,40 +93,24 @@ in {
         service.DISABLE_REGISTRATION = true;
         webhook.ALLOWED_HOST_LIST = "external";
       };
+      secrets = {
+        security = {
+          SECRET_KEY = settings.secretKeyFile;
+          INTERNAL_TOKEN = settings.internalTokenFile;
+        };
+        oauth2.JWT_SECRET = settings.jwtSecretFile;
+      };
     };
 
-    systemd.services.forgejo-secret-import = {
-      description = "Install preserved Forgejo keys from SOPS into its private state";
+    systemd.services.forgejo-secrets = {
       after = [ "sops-install-secrets.service" ];
       requires = [ "sops-install-secrets.service" ];
-      before = [ "forgejo-secrets.service" ];
-      serviceConfig = {
-        Type = "oneshot";
-        User = "root";
-        Group = "root";
-        UMask = "0077";
-        ReadWritePaths = [ settings.dataPath ];
-        RequiresMountsFor = [ settings.dataPath ];
-        RemainAfterExit = true;
-      };
-      path = [ pkgs.coreutils ];
-      script = ''
-        install -d -m 0700 -o forgejo -g forgejo ${settings.dataPath}/custom/conf
-        install -m 0600 -o forgejo -g forgejo ${settings.secretKeyFile} ${settings.dataPath}/custom/conf/secret_key
-        install -m 0600 -o forgejo -g forgejo ${settings.internalTokenFile} ${settings.dataPath}/custom/conf/internal_token
-        install -m 0600 -o forgejo -g forgejo ${settings.jwtSecretFile} ${settings.dataPath}/custom/conf/oauth2_jwt_secret
-      '';
-    };
-    systemd.services.forgejo-secrets = {
-      after = [ "sops-install-secrets.service" "forgejo-secret-import.service" ];
-      requires = [ "sops-install-secrets.service" "forgejo-secret-import.service" ];
     };
     systemd.services.forgejo = {
-      after = [ "sops-install-secrets.service" "forgejo-secret-import.service" ];
-      requires = [ "sops-install-secrets.service" "forgejo-secret-import.service" ];
+      after = [ "sops-install-secrets.service" ];
+      requires = [ "sops-install-secrets.service" ];
     };
     networking.firewall.interfaces.${settings.interface}.allowedTCPPorts = [ settings.port settings.sshPort ];
     systemd.services.forgejo.wantedBy = lib.mkForce [ ];
-    systemd.services.forgejo-secret-import.wantedBy = lib.mkForce [ ];
   };
 }
