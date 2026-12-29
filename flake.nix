@@ -8,8 +8,14 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
       package = pkgs.forgejo;
+      iconPackage = pkgs.runCommand "hanix-forgejo-icon" { } ''
+        install -Dm444 ${./assets/hanix-app.svg} "$out/share/hanix/icon.svg"
+      '';
+      lightIconPackage = pkgs.runCommand "hanix-forgejo-light-icon" { } ''
+        install -Dm444 ${./assets/hanix-app-light.svg} "$out/share/hanix/icon.svg"
+      '';
     in {
-      packages.${system}.default = package;
+      packages.${system} = { default = package; hanixIcon = iconPackage; hanixIconLight = lightIconPackage; };
       nixosModules.default = ./forgejo.nix;
       hanixApps.forgejo = {
         schemaVersion = 1;
@@ -17,6 +23,10 @@
         instanceId = "forgejo";
         title = "Forgejo";
         description = "Git hosting and repository collaboration.";
+        icon = "/assets/apps/forgejo.svg";
+        lightIcon = "/assets/apps/light/forgejo.svg";
+        iconAsset = iconPackage;
+        lightIconAsset = lightIconPackage;
         sourceRevision = if self ? rev then self.rev else if self ? dirtyRev then self.dirtyRev else "uncommitted";
         version = package.version;
         systems = [ system ];
@@ -38,6 +48,8 @@
         test -e ${package}/bin/forgejo
         test '${package.version}' = 17.0.3
         test -f ${./forgejo.nix}
+        test -s ${iconPackage}/share/hanix/icon.svg
+        test -s ${lightIconPackage}/share/hanix/icon.svg
         touch "$out"
       '';
     };

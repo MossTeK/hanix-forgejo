@@ -1,0 +1,17 @@
+{
+  "appIcons": [
+    {
+      "id": "forgejo",
+      "name": "Forgejo",
+      "source": "https://github.com/simple-icons/simple-icons/blob/develop/icons/forgejo.svg",
+      "upstream": "https://codeberg.org/forgejo/meta/raw/branch/readme/branding/logo/forgejo-monochrome.svg",
+      "blob_sha": "5c6119a13dd26a5ce2641fa5cd4c57e23fd8f147",
+      "license": {
+        "type": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "brand_guidelines": "https://codeberg.org/forgejo/meta/src/branch/readme/branding/README.md#logo",
+      "modification": "SVG path retained; root fill set to brand color or contrast-neutral fill."
+    }
+  ]
+}
